@@ -25,5 +25,15 @@
     "roc_auc_macro": 0.9804,
     "pr_auc_micro": 0.7896,
     "pr_auc_macro": 0.7948
+  },
+  "Two-Stage (YOLO Crop -> ViT-B/16)": {
+    "top1_acc": 0.3804,
+    "top5_acc": 0.5443,
+    "macro_f1": 0.3607,
+    "roc_auc_micro": 0.8831,
+    "roc_auc_macro": 0.8917,
+    "pr_auc_micro": 0.3828,
+    "pr_auc_macro": 0.4352,
+    "yolo_airplane_detection_rate": 0.862
   }
 }
