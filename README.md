@@ -2,7 +2,7 @@
 
 **ECS 174 — Computer Vision Final Project**
 
-A multi-model computer vision pipeline designed to classify **183 fine-grained commercial and military aircraft variants** by merging **FGVC-Aircraft** and **AeroScan Military** into a unified, leak-free classification benchmark. We evaluate and compare convolutional, detection-backbone, and transformer architectures—**YOLOv11m-cls**, **ConvNeXt-Small (CNN)**, and **Vision Transformer (ViT-B/16)**—on the held-out test set (`5,694` images) across Top-1/Top-5 accuracy, Macro F1, ROC-AUC, and Precision-Recall curves.
+A multi-model computer vision pipeline designed to classify **183 fine-grained commercial and military aircraft variants** by merging **FGVC-Aircraft** and **AeroScan Military** into a unified, leak-free classification benchmark. We evaluate and compare convolutional, detection-backbone, and transformer architectures—**ConvNeXt-Small (CNN)**, **YOLOv11m-cls**, and **Vision Transformer (ViT-B/16)**—on the held-out test set (`5,694` images) across Top-1/Top-5 accuracy, Macro F1, ROC-AUC, and Precision-Recall curves.
 
 ---
 
@@ -10,15 +10,15 @@ A multi-model computer vision pipeline designed to classify **183 fine-grained c
 
 | Model Architecture | Family | Test Top-1 Acc | Test Top-5 Acc | Macro F1 | Micro ROC-AUC | Macro ROC-AUC | Micro PR-AUC | Macro PR-AUC |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **YOLOv11m-cls** | Detection Backbone | **75.0%+** | **92.5%+** | — | **0.9956** | **0.9954** | **0.8328** | **0.8182** |
-| **ConvNeXt-Small** | Modern Pure CNN | **75.45%** | **91.59%** | **0.7602** | **0.9817** | **0.9804** | **0.7896** | **0.7948** |
-| **ViT-B/16** | Vision Transformer | **64.77%** | **84.63%** | **0.6407** | **0.9775** | **0.9760** | **0.6989** | **0.7008** |
+| **CNN (ConvNeXt-Small)** | Modern Pure CNN | **75.45%** | 91.59% | **0.7532** | 0.9817 | 0.9804 | 0.7896 | 0.7948 |
+| **YOLOv11m-cls** | Detection Backbone | 75.17% | **91.92%** | 0.7512 | **0.9956** | **0.9954** | **0.8328** | **0.8182** |
+| **ViT-B/16** | Vision Transformer | 64.77% | 84.83% | 0.6497 | 0.9775 | 0.9760 | 0.6989 | 0.7008 |
 
 ### Test ROC & Precision-Recall Comparison
 ![Test ROC and Precision-Recall Curves](runs/eval/roc_pr_curves.png)
 
 ### Key Takeaways
-* **Convolutional Inductive Bias Wins on Fine-Grained Aircraft:** Both **YOLOv11m-cls** (highest PR-AUC at `0.8328` and ROC-AUC at `0.9956`) and **ConvNeXt-Small** (`75.45%` Top-1, `0.7602` Macro F1) outperform **ViT-B/16** (`64.77%` Top-1) by ~10–11% on Top-1 accuracy. On a 183-class dataset with ~120 training images per class, hierarchical convolutional filters capture subtle local cues (engine count, winglet shape, tailplane geometry) more sample-efficiently than global self-attention.
+* **Convolutional Inductive Bias Wins on Fine-Grained Aircraft:** **ConvNeXt-Small** achieves the highest Test Top-1 accuracy (**75.45%**) and Macro F1 (**0.7532**), while **YOLOv11m-cls** achieves the highest Top-5 accuracy (**91.92%**), Micro/Macro ROC-AUC (**0.9956** / **0.9954**), and Micro/Macro PR-AUC (**0.8328** / **0.8182**). Both convolutional architectures outperform **ViT-B/16** (**64.77%** Top-1, **0.6497** Macro F1) by over 10 percentage points, demonstrating that hierarchical local receptive fields capture subtle airframe cues (engine count, winglet shape, tailplane geometry) more sample-efficiently than patch-based self-attention at ~120 training images per class.
 
 ---
 
