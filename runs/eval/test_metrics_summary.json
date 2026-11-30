@@ -16,5 +16,14 @@
     "roc_auc_macro": 0.976,
     "pr_auc_micro": 0.6989,
     "pr_auc_macro": 0.7008
+  },
+  "CNN (ConvNeXt-Small)": {
+    "top1_acc": 0.7545,
+    "top5_acc": 0.9159,
+    "macro_f1": 0.7532,
+    "roc_auc_micro": 0.9817,
+    "roc_auc_macro": 0.9804,
+    "pr_auc_micro": 0.7896,
+    "pr_auc_macro": 0.7948
   }
 }

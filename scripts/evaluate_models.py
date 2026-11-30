@@ -22,7 +22,8 @@ from ultralytics import YOLO
 
 
 @torch.no_grad()
-def predict_vit(weights_path: Path, test_dir: Path, device: torch.device, batch_size: int = 64):
+def predict_timm(weights_path: Path, test_dir: Path, device: torch.device, batch_size: int = 64):
+    """Runs inference on the test set for any timm model checkpoint (ViT, ConvNeXt, ResNet)."""
     ckpt = torch.load(weights_path, map_location="cpu", weights_only=True)
     num_classes = ckpt["num_classes"]
 
@@ -57,6 +58,7 @@ def predict_vit(weights_path: Path, test_dir: Path, device: torch.device, batch_
 
 
 def predict_yolo(weights_path: Path, test_dir: Path, batch_size: int = 64):
+    """Runs inference on the test set for Ultralytics YOLO classification weights."""
     model = YOLO(str(weights_path))
     test_ds = datasets.ImageFolder(test_dir)
     image_paths = [s[0] for s in test_ds.samples]
@@ -73,6 +75,7 @@ def predict_yolo(weights_path: Path, test_dir: Path, batch_size: int = 64):
 
 
 def compute_metrics(y_true: np.ndarray, y_prob: np.ndarray, num_classes: int):
+    """Computes Top-1, Top-5, Macro F1, Micro/Macro ROC-AUC, and Micro/Macro PR-AUC."""
     y_pred = np.argmax(y_prob, axis=1)
     y_true_bin = label_binarize(y_true, classes=np.arange(num_classes))
 
@@ -90,7 +93,7 @@ def compute_metrics(y_true: np.ndarray, y_prob: np.ndarray, num_classes: int):
     pr_auc_macro = float(average_precision_score(y_true_bin, y_prob, average="macro"))
     roc_auc_macro = float(roc_auc_score(y_true_bin, y_prob, average="macro", multi_class="ovr"))
 
-    # Macro-average ROC curve interpolation
+    # Macro-average ROC curve interpolation across all 183 classes
     all_fpr = np.linspace(0, 1, 500)
     mean_tpr = np.zeros_like(all_fpr)
     for c in range(num_classes):
@@ -121,6 +124,7 @@ def compute_metrics(y_true: np.ndarray, y_prob: np.ndarray, num_classes: int):
 
 
 def plot_curves(results_dict: dict, out_path: Path):
+    """Generates side-by-side ROC and Precision-Recall curves for all evaluated models."""
     fig, axes = plt.subplots(1, 2, figsize=(14, 6), dpi=200)
 
     # Left: ROC Curves (Micro & Macro)
@@ -171,18 +175,28 @@ def main():
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
     models_to_eval = {}
+    class_names = None
 
+    # 1. YOLOv11m-cls
     yolo_weights = Path("runs/classify/runs/yolo_cls/aircraft_183_v1/weights/best.pt")
     if yolo_weights.exists():
         print("Evaluating YOLOv11m-cls on test split...")
         y_true, y_prob, class_names = predict_yolo(yolo_weights, test_dir)
         models_to_eval["YOLOv11m-cls"] = compute_metrics(y_true, y_prob, len(class_names))
 
+    # 2. Vision Transformer (ViT-B/16)
     vit_weights = Path("runs/vit_cls/aircraft_183_v1/best_vit.pth")
     if vit_weights.exists():
         print("Evaluating ViT-B/16 on test split...")
-        y_true, y_prob, class_names = predict_vit(vit_weights, test_dir, device)
+        y_true, y_prob, class_names = predict_timm(vit_weights, test_dir, device)
         models_to_eval["ViT-B/16"] = compute_metrics(y_true, y_prob, len(class_names))
+
+    # 3. CNN Baseline (ConvNeXt-Small / ResNet50)
+    cnn_weights = Path("runs/cnn_cls/aircraft_183_v1/best_cnn.pth")
+    if cnn_weights.exists():
+        print("Evaluating CNN Baseline on test split...")
+        y_true, y_prob, class_names = predict_timm(cnn_weights, test_dir, device)
+        models_to_eval["CNN (ConvNeXt-Small)"] = compute_metrics(y_true, y_prob, len(class_names))
 
     if not models_to_eval:
         raise FileNotFoundError("No trained model checkpoints found to evaluate.")
