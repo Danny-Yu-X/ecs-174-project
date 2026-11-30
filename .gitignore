@@ -43,3 +43,4 @@ data/
 yolo11*.pt
 yolo26*.pt
 runs/**/weights/last.pt
+*.pth

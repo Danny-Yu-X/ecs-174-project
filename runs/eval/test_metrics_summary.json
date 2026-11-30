@@ -1,0 +1,20 @@
+{
+  "YOLOv11m-cls": {
+    "top1_acc": 0.7517,
+    "top5_acc": 0.9192,
+    "macro_f1": 0.7512,
+    "roc_auc_micro": 0.9956,
+    "roc_auc_macro": 0.9954,
+    "pr_auc_micro": 0.8328,
+    "pr_auc_macro": 0.8182
+  },
+  "ViT-B/16": {
+    "top1_acc": 0.6477,
+    "top5_acc": 0.8483,
+    "macro_f1": 0.6497,
+    "roc_auc_micro": 0.9775,
+    "roc_auc_macro": 0.976,
+    "pr_auc_micro": 0.6989,
+    "pr_auc_macro": 0.7008
+  }
+}
